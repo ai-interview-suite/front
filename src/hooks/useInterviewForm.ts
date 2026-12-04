@@ -4,13 +4,11 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { startInterview } from "@/api";
 import { ROUTES } from "@/constants/routes";
-import { useAuth } from "@/hooks/useAuth";
 import { getErrorMessage } from "@/utils/error";
 import { isValidQuestionList, saveInterviewQuestions } from "@/utils/storage";
 
 export function useInterviewForm() {
   const router = useRouter();
-  const { requireToken } = useAuth();
 
   const [resume, setResume] = useState<File | null>(null);
   const [jobDescription, setJobDescription] = useState("");
@@ -39,16 +37,10 @@ export function useInterviewForm() {
       return;
     }
 
-    const token = requireToken();
-
-    if (!token) {
-      return;
-    }
-
     setLoading(true);
 
     try {
-      const result = await startInterview(resume, jobDescription.trim(), token);
+      const result = await startInterview(resume, jobDescription.trim());
 
       if (!result.interview_id || !isValidQuestionList(result.questions)) {
         throw new Error("The server returned an invalid interview response.");

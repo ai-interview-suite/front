@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { completeLogin, exchangeGoogleCode } from "@/api";
+import { exchangeGoogleCode } from "@/api";
 import { ROUTES } from "@/constants/routes";
 
 const FAILED_MESSAGE = "Google login failed. Please try again.";
@@ -24,8 +24,8 @@ export default function GoogleCallbackPage() {
       window.history.replaceState({}, "", ROUTES.googleCallback);
 
       try {
-        const result = await exchangeGoogleCode(code);
-        await completeLogin(result.access_token);
+        // The API sets the session cookies on this response.
+        await exchangeGoogleCode(code);
         router.replace(ROUTES.dashboard);
       } catch {
         setMessage(FAILED_MESSAGE);

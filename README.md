@@ -31,15 +31,37 @@ env files from parent folders) and point it at the API, without a trailing slash
 NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
 ```
 
-If this is missing, every request fails with "Backend URL is not configured."
-`NEXT_PUBLIC_*` values are read when the dev server starts, so restart it after
-changing them.
+If this is missing, `npm run dev` and `npm run build` stop with "Backend URL is
+not configured." The value is read when the server starts, so restart it after
+changing it.
+
+## Authentication
+
+The browser never calls the API's domain directly. `next.config.ts` rewrites
+`/api/*` on this app to `NEXT_PUBLIC_API_BASE_URL/*`, so the API's session
+cookies belong to this site:
+
+- **Sign in.** Login and the Google code exchange set two httpOnly cookies,
+  `access_token` (short-lived) and `refresh_token` (7 days). JavaScript never sees
+  a token, and API calls send no `Authorization` header: the browser attaches
+  the cookies itself. See [Sessions](https://github.com/ai-interview-suite/api#sessions)
+  in the api README.
+- **Refresh.** When a call gets `401`, `src/api/client.ts` calls
+  `/api/auth/refresh` once and retries. Calls that fail at the same time share
+  that single refresh. If the refresh fails, it opens `/login?expired=true`.
+- **Protected pages.** `src/proxy.ts` runs on the server before `/dashboard`,
+  `/interviews` and `/interview/*` render, and redirects to `/login` when there
+  is no `refresh_token` cookie. Every other page is public. This is only a quick
+  check; the API verifies the token on every request.
+- **Sign out.** `POST /api/auth/logout` revokes the session and clears the cookies.
 
 ## Google sign-in
 
-"Continue with Google" links to the API's `/auth/google/login`. The API sends
-the browser back to `/auth/google/callback?code=...`, which exchanges the code
-for an access token. The API needs Google OAuth and Redis configured, and its
+"Continue with Google" links straight to the API's `/auth/google/login` (not
+through `/api`, because Google returns to the API, which needs its own OAuth
+state cookie). The API sends the browser back to
+`/auth/google/callback?code=...`, which exchanges the code through
+`/api/auth/google/exchange` and so gets the session cookies. The API needs Google OAuth and Redis configured, and its
 `FRONTEND_URL` must point at this app; see
 [Google sign-in](https://github.com/ai-interview-suite/api#google-sign-in) in
 the api README.
@@ -51,8 +73,8 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000). Use `localhost`, not
-`127.0.0.1`: the API only accepts browser requests from the origins in its
-`CORS_ORIGINS` setting, which lists `http://localhost:3000`.
+`127.0.0.1`: the session cookies are `Secure`, and browsers only accept those
+over plain http on `localhost`.
 
 ## Deployment
 
@@ -77,7 +99,7 @@ request after it has been idle can take up to a minute while it wakes up.
 | --- | --- |
 | `/` | Landing page: log in / sign up buttons, features, how it works and app screenshots |
 | `/register`, `/login` | Create an account and sign in (the login page also has "Continue with Google") |
-| `/auth/google/callback` | Finishes Google sign-in: exchanges the API's one-time code for an access token, then opens the dashboard |
+| `/auth/google/callback` | Finishes Google sign-in: exchanges the API's one-time code for session cookies, then opens the dashboard |
 | `/dashboard` | Upload a resume PDF and job description to start an interview |
 | `/interviews` | List of your interviews with status, score and recommendation |
 | `/interview/[interviewId]` | Answer the five questions and submit |
@@ -107,8 +129,8 @@ src/
     (auth)/            Login and register
     (app)/             Signed-in pages, app header
   api/                 All API calls, one file per entity
-    client.ts          fetch wrapper: base URL, auth header, error messages
-    auth.ts            login, register, getMe, Google exchange, completeLogin
+    client.ts          fetch wrapper: /api prefix, refresh-and-retry on 401, errors
+    auth.ts            login, register, getMe, logout, Google exchange
     interview.ts       start, list, save answer, submit, get result
     index.ts           re-exports, so code imports from "@/api"
   hooks/               Custom hooks holding page state and side effects
@@ -123,6 +145,7 @@ src/
   constants/           Routes, storage keys, interview limits and labels, landing copy
   types/               Shared TypeScript types (auth, interview)
   utils/               Pure helpers: storage, error messages, formatting, cn
+  proxy.ts             Redirects signed-out users away from protected pages
 public/
   screenshots/         App screenshots used on the landing page and in this README
 ```
@@ -134,25 +157,27 @@ public/
 - **API calls live in `src/api/<entity>.ts`.** Endpoint paths are written only there.
 - **Hooks are named `useXxx`** and the file has the same name (`hooks/useInterviewList.ts`).
 - **Shared types live in `src/types`.** Component prop types stay in the component file.
-- **Storage goes through `utils/storage.ts`** (`getToken`, `setToken`, `clearToken`,
-  `saveInterviewQuestions`, `loadInterviewQuestions`).
+- **Storage goes through `utils/storage.ts`** (`saveInterviewQuestions`,
+  `readStoredInterviewQuestions`, `parseInterviewQuestions`). Tokens are never
+  stored by the app; they live in httpOnly cookies.
+- **New pages are public.** To require sign-in, add the path to `config.matcher`
+  in `src/proxy.ts`.
 - No extra libraries: class names are joined with the small `cn` helper in `utils/cn.ts`.
 
 ## Notes and limitations
 
-- The access token is kept in `sessionStorage`, so closing the tab signs you out.
-- The token expires after 30 minutes. When the API rejects it with `401`,
-  `src/api/client.ts` clears it and opens `/login?expired=true`, which shows
-  "Your session has expired". There is no refresh token yet.
+- A session lasts 7 days of inactivity (the refresh token's lifetime), across
+  tabs and browser restarts. After that, the next call opens
+  `/login?expired=true`, which shows "Your session has expired".
 - The login page shows a message for the `?error=` codes the API adds when
   Google sign-in fails (`google_login_failed`, `google_email_unverified`,
   `account_exists`, `account_disabled`); see `src/constants/auth.ts`.
 - Interview questions are also kept in `sessionStorage` when an interview starts.
   "Continue" on an in-progress interview therefore only works in the same browser
   session; elsewhere the interview page reports that the questions are unavailable.
-- If the API returns an unhandled `500`, the browser reports "Failed to fetch"
-  because the error response has no CORS headers. Check the API's terminal for the
-  real error — a wrong `DATABASE_URL` is the usual cause.
+- If the API returns an unhandled `500`, the page shows "Request failed (500)."
+  Check the API's terminal for the real error — a wrong `DATABASE_URL` or a
+  missing migration is the usual cause.
 
 ## Scripts
 

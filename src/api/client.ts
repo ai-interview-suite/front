@@ -1,7 +1,10 @@
 import { ROUTES } from "@/constants/routes";
-import { clearToken } from "@/utils/storage";
 
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+/**
+ * All API calls go to /api/*, which next.config.ts forwards to the API.
+ * The browser sends the httpOnly session cookies with them automatically.
+ */
+const API_PREFIX = "/api";
 
 /** Error thrown for a non-2xx response, carrying the HTTP status. */
 export class ApiError extends Error {
@@ -14,47 +17,70 @@ export class ApiError extends Error {
   }
 }
 
-function authHeader(token?: string): Record<string, string> {
-  return token ? { Authorization: `Bearer ${token}` } : {};
+type RequestOptions = Omit<RequestInit, "headers"> & {
+  headers?: Record<string, string>;
+  /**
+   * For login, register and the Google exchange: a 401 there means wrong
+   * credentials, not an expired session, so don't refresh or redirect.
+   */
+  isAuthRequest?: boolean;
+};
+
+// Shared by every request that gets a 401 at the same moment, so the session
+// is refreshed only once.
+let refreshing: Promise<boolean> | null = null;
+
+/** Asks the API for new session cookies. Resolves true if a retry may work. */
+function refreshSession(): Promise<boolean> {
+  refreshing ??= fetch(`${API_PREFIX}/auth/refresh`, { method: "POST" })
+    .then(async (response) => {
+      if (response.ok) {
+        return true;
+      }
+
+      // Another tab refreshed a moment ago; its new cookies are already set.
+      const body = await response.json().catch(() => null);
+      return body?.code === "refresh_superseded";
+    })
+    .catch(() => false)
+    .finally(() => {
+      refreshing = null;
+    });
+
+  return refreshing;
 }
 
 /**
- * The saved token was rejected (usually expired): forget it and send the user
- * to sign in again. The returned promise never settles, so the page keeps its
- * loading state instead of flashing an error while the browser navigates away.
+ * The session could not be refreshed: send the user to sign in again. The
+ * returned promise never settles, so the page keeps its loading state instead
+ * of flashing an error while the browser navigates away.
  */
 function handleExpiredSession(): Promise<never> {
-  clearToken();
   window.location.assign(ROUTES.sessionExpired);
   return new Promise(() => {});
 }
 
-type RequestOptions = Omit<RequestInit, "headers"> & {
-  headers?: Record<string, string>;
-};
-
 async function request<T>(
   path: string,
-  options: RequestOptions,
-  token?: string
+  { isAuthRequest = false, ...options }: RequestOptions
 ): Promise<T> {
-  if (!API_BASE_URL) {
-    throw new Error("Backend URL is not configured.");
-  }
+  const send = () =>
+    fetch(`${API_PREFIX}${path}`, {
+      ...options,
+      headers: { Accept: "application/json", ...options.headers },
+    });
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...options,
-    headers: {
-      Accept: "application/json",
-      ...authHeader(token),
-      ...options.headers,
-    },
-  });
+  let response = await send();
 
-  // Only requests made with a token can mean "session expired". A 401 from
-  // login or register (no token) is a normal "wrong password" error.
-  if (response.status === 401 && token) {
-    return handleExpiredSession();
+  // The access token expired: refresh the session once and retry.
+  if (response.status === 401 && !isAuthRequest) {
+    if (await refreshSession()) {
+      response = await send();
+    }
+
+    if (response.status === 401) {
+      return handleExpiredSession();
+    }
   }
 
   const data: unknown = await response.json().catch(() => null);
@@ -78,30 +104,23 @@ async function request<T>(
   return data as T;
 }
 
-export function getJson<T>(path: string, token: string): Promise<T> {
-  return request<T>(path, { method: "GET" }, token);
+export function getJson<T>(path: string): Promise<T> {
+  return request<T>(path, { method: "GET" });
 }
 
 export function postJson<T>(
   path: string,
   body: unknown,
-  token?: string
+  options: { isAuthRequest?: boolean } = {}
 ): Promise<T> {
-  return request<T>(
-    path,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    },
-    token
-  );
+  return request<T>(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    ...options,
+  });
 }
 
-export function postFormData<T>(
-  path: string,
-  formData: FormData,
-  token: string
-): Promise<T> {
-  return request<T>(path, { method: "POST", body: formData }, token);
+export function postFormData<T>(path: string, formData: FormData): Promise<T> {
+  return request<T>(path, { method: "POST", body: formData });
 }

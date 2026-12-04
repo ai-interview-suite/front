@@ -2,27 +2,18 @@
 
 import { useEffect, useState } from "react";
 import { getInterviewResult } from "@/api";
-import { useAuth } from "@/hooks/useAuth";
 import { getErrorMessage } from "@/utils/error";
 import type { InterviewResult } from "@/types/interview";
 
 export function useInterviewResult(interviewId: string) {
-  const { requireToken } = useAuth();
-
   const [result, setResult] = useState<InterviewResult | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const token = requireToken();
-
-    if (!token) {
-      return;
-    }
-
     let cancelled = false;
 
-    getInterviewResult(interviewId, token)
+    getInterviewResult(interviewId)
       .then((data) => {
         if (!cancelled) setResult(data);
       })
@@ -38,7 +29,7 @@ export function useInterviewResult(interviewId: string) {
     return () => {
       cancelled = true;
     };
-  }, [interviewId, requireToken]);
+  }, [interviewId]);
 
   return { result, loading, error };
 }

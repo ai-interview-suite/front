@@ -1,18 +1,6 @@
 import { QUESTION_COUNT } from "@/constants/interview";
-import { ACCESS_TOKEN_KEY, getInterviewStorageKey } from "@/constants/storage";
+import { getInterviewStorageKey } from "@/constants/storage";
 import type { InterviewQuestion } from "@/types/interview";
-
-export function getToken() {
-  return sessionStorage.getItem(ACCESS_TOKEN_KEY);
-}
-
-export function setToken(token: string) {
-  sessionStorage.setItem(ACCESS_TOKEN_KEY, token);
-}
-
-export function clearToken() {
-  sessionStorage.removeItem(ACCESS_TOKEN_KEY);
-}
 
 export function saveInterviewQuestions(
   interviewId: string,
