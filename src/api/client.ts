@@ -1,10 +1,10 @@
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+function authHeader(token?: string): Record<string, string> {
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
 
-async function request<T>(
-  path: string,
-  options: RequestInit
-): Promise<T> {
+async function request<T>(path: string, options: RequestInit): Promise<T> {
   if (!API_BASE_URL) {
     throw new Error("Backend URL is not configured.");
   }
@@ -32,6 +32,16 @@ async function request<T>(
   return data as T;
 }
 
+export function getJson<T>(path: string, token: string): Promise<T> {
+  return request<T>(path, {
+    method: "GET",
+    headers: {
+      Accept: "application/json",
+      ...authHeader(token),
+    },
+  });
+}
+
 export function postJson<T>(
   path: string,
   body: unknown,
@@ -42,22 +52,9 @@ export function postJson<T>(
     headers: {
       "Content-Type": "application/json",
       Accept: "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...authHeader(token),
     },
     body: JSON.stringify(body),
-  });
-}
-
-export function getJson<T>(
-  path: string,
-  token: string
-): Promise<T> {
-  return request<T>(path, {
-    method: "GET",
-    headers: {
-      Accept: "application/json",
-      Authorization: `Bearer ${token}`,
-    },
   });
 }
 
@@ -70,7 +67,7 @@ export function postFormData<T>(
     method: "POST",
     headers: {
       Accept: "application/json",
-      Authorization: `Bearer ${token}`,
+      ...authHeader(token),
     },
     body: formData,
   });

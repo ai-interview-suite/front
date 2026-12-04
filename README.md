@@ -103,14 +103,40 @@ page stays accurate.
 ```
 src/
   app/                 Routes (App Router), split into route groups by layout:
-    (marketing)/       
-    (auth)/            
-    (app)/             
+    (marketing)/       Landing page, public header
+    (auth)/            Login and register
+    (app)/             Signed-in pages, app header
+  api/                 All API calls, one file per entity
+    client.ts          fetch wrapper: base URL, auth header, error messages
+    auth.ts            login, register, getMe, Google exchange, completeLogin
+    interview.ts       start, list, save answer, submit, get result
+    index.ts           re-exports, so code imports from "@/api"
+  hooks/               Custom hooks holding page state and side effects
+                       (useAuth, useAuthForm, useInterviewForm,
+                       useInterviewSession, useInterviewList, useInterviewResult)
   components/
-  lib/
+    ui/                Reusable building blocks (Button, Card, FormField,
+                       PasswordInput, ErrorMessage, ErrorState, Badge, ...)
+    interview/         Interview flow and list pieces
+    results/           Results page pieces (StatCard, ScoreBar, QuestionResultCard)
+    marketing/         Landing page pieces (SectionHeader, FeatureCard)
+  constants/           Routes, storage keys, interview limits and labels, landing copy
+  types/               Shared TypeScript types (auth, interview)
+  utils/               Pure helpers: storage, error messages, formatting, cn
 public/
   screenshots/         App screenshots used on the landing page and in this README
 ```
+
+### Conventions
+
+- **Pages only compose.** A page calls one hook and renders components; it does
+  not call `fetch`, read `sessionStorage` or hold form logic.
+- **API calls live in `src/api/<entity>.ts`.** Endpoint paths are written only there.
+- **Hooks are named `useXxx`** and the file has the same name (`hooks/useInterviewList.ts`).
+- **Shared types live in `src/types`.** Component prop types stay in the component file.
+- **Storage goes through `utils/storage.ts`** (`getToken`, `setToken`, `clearToken`,
+  `saveInterviewQuestions`, `loadInterviewQuestions`).
+- No extra libraries: class names are joined with the small `cn` helper in `utils/cn.ts`.
 
 ## Notes and limitations
 

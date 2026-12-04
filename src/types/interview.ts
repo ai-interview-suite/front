@@ -1,0 +1,66 @@
+export type InterviewQuestion = {
+  id: number;
+  question: string;
+  category: string;
+  difficulty: string;
+  expected_topics: string[];
+};
+
+export type InterviewStartResponse = {
+  interview_id: string;
+  questions: InterviewQuestion[];
+};
+
+export type SaveAnswerPayload = {
+  question_id: number;
+  answer: string;
+};
+
+export type SaveAnswerResponse = {
+  message: string;
+  interview_id: string;
+  question_id: number;
+};
+
+export type InterviewStatus = "in_progress" | "completed";
+
+export type Recommendation =
+  | "excellent"
+  | "good"
+  | "borderline"
+  | "needs_improvement";
+
+export type InterviewSummary = {
+  interview_id: string;
+  job_description: string;
+  status: InterviewStatus;
+  total_questions: number;
+  answered_questions: number;
+  overall_score: number | null;
+  recommendation: Recommendation | null;
+  created_at: string;
+};
+
+export type ScoreDimension =
+  | "technical_accuracy"
+  | "relevance"
+  | "completeness"
+  | "communication";
+
+export type QuestionResult = Record<ScoreDimension, number> & {
+  question_id: number;
+  score: number;
+  evidence: string[];
+  strengths: string[];
+  weaknesses: string[];
+  feedback: string;
+};
+
+export type InterviewResult = {
+  interview_id: string;
+  overall_score: number;
+  recommendation: Recommendation;
+  conclusion: string;
+  total_questions: number;
+  question_results: QuestionResult[];
+};
