@@ -174,6 +174,10 @@ public/
 - The interview page loads its questions and any saved answers from the API, so
   "Continue" works in any browser and opens the first unanswered question. A
   completed interview redirects to its results.
+- The `/api` rewrite waits up to 2 minutes for the API (`experimental.proxyTimeout`
+  in `next.config.ts`; Next.js gives up after 30 s by default and returns a
+  `500`). Starting an interview and submitting it both wait on the AI. On Vercel,
+  rewrites go through Vercel's own proxy, which has its own time limit.
 - If the API returns an unhandled `500`, the page shows "Request failed (500)."
   Check the API's terminal for the real error — a wrong `DATABASE_URL` or a
   missing migration is the usual cause.
