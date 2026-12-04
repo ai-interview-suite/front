@@ -1,5 +1,6 @@
 "use client";
 
+import Loader from "@/components/loader";
 import Button from "@/components/ui/button";
 import ErrorMessage from "@/components/ui/error-message";
 import { useRetakeInterview } from "@/hooks/useRetakeInterview";
@@ -28,6 +29,8 @@ export default function RetakeActions({ interviewId }: RetakeActionsProps) {
 
   return (
     <>
+      {pending !== null && <Loader />}
+
       {sources.map((source) => (
         <Button
           key={source}
