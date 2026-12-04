@@ -3,6 +3,7 @@ export const ROUTES = {
   login: "/login",
   register: "/register",
   registered: "/login?registered=true",
+  sessionExpired: "/login?expired=true",
   dashboard: "/dashboard",
   interviews: "/interviews",
   googleCallback: "/auth/google/callback",

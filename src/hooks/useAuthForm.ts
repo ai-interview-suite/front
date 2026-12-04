@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { completeLogin, login, register } from "@/api";
 import { ROUTES } from "@/constants/routes";
@@ -15,15 +15,6 @@ export function useAuthForm(mode: AuthMode) {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [registrationMessage, setRegistrationMessage] = useState("");
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-
-    if (params.get("registered") === "true") {
-      setRegistrationMessage("Account created successfully. Please sign in.");
-    }
-  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -65,7 +56,6 @@ export function useAuthForm(mode: AuthMode) {
     setConfirmPassword,
     message,
     isLoading,
-    registrationMessage,
     handleSubmit,
   };
 }

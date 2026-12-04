@@ -10,6 +10,11 @@ export type TokenResponse = {
   token_type: string;
 };
 
+export type AuthNotice = {
+  tone: "success" | "error";
+  message: string;
+};
+
 export type Credentials = {
   email: string;
   password: string;

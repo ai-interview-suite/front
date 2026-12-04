@@ -1,7 +1,9 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { getGoogleLoginUrl } from "@/api";
+import AuthNotice from "@/components/auth-notice";
 import Button, { getButtonClassName } from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import ErrorMessage from "@/components/ui/error-message";
@@ -24,7 +26,6 @@ export default function AuthForm({ mode }: AuthFormProps) {
     setConfirmPassword,
     message,
     isLoading,
-    registrationMessage,
     handleSubmit,
   } = useAuthForm(mode);
 
@@ -46,10 +47,10 @@ export default function AuthForm({ mode }: AuthFormProps) {
               : "Sign in to continue your preparation."}
           </p>
 
-          {registrationMessage && !isRegister && (
-            <p role="status" className="mt-4 text-sm text-green-700">
-              {registrationMessage}
-            </p>
+          {!isRegister && (
+            <Suspense fallback={null}>
+              <AuthNotice />
+            </Suspense>
           )}
 
           {!isRegister && (
