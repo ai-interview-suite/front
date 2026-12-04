@@ -9,7 +9,6 @@ import {
 import { useRouter } from "next/navigation";
 import { saveAnswer, submitInterview } from "@/api";
 import { ROUTES } from "@/constants/routes";
-import { useAuth } from "@/hooks/useAuth";
 import { getErrorMessage } from "@/utils/error";
 import {
   parseInterviewQuestions,
@@ -25,7 +24,6 @@ function subscribeToNothing() {
 
 export function useInterviewSession(interviewId: string) {
   const router = useRouter();
-  const { requireToken } = useAuth();
 
   // Questions are saved to sessionStorage by the dashboard when the interview
   // starts. On the server there is no storage, so the snapshot is `undefined`
@@ -91,12 +89,6 @@ export function useInterviewSession(interviewId: string) {
       return;
     }
 
-    const token = requireToken();
-
-    if (!token) {
-      return;
-    }
-
     setLoading(true);
 
     try {
@@ -106,11 +98,10 @@ export function useInterviewSession(interviewId: string) {
           continue;
         }
 
-        await saveAnswer(
-          interviewId,
-          { question_id: item.id, answer: answers[item.id].trim() },
-          token
-        );
+        await saveAnswer(interviewId, {
+          question_id: item.id,
+          answer: answers[item.id].trim(),
+        });
 
         setSavedIds((previous) =>
           previous.includes(item.id) ? previous : [...previous, item.id]
@@ -118,7 +109,7 @@ export function useInterviewSession(interviewId: string) {
       }
 
       // The backend evaluates and saves the final report.
-      await submitInterview(interviewId, token);
+      await submitInterview(interviewId);
       router.push(ROUTES.results(interviewId));
     } catch (err) {
       setSubmitError(

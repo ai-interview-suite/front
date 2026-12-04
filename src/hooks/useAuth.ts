@@ -2,27 +2,17 @@
 
 import { useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { logout as endSession } from "@/api";
 import { ROUTES } from "@/constants/routes";
-import { clearToken, getToken } from "@/utils/storage";
 
 export function useAuth() {
   const router = useRouter();
 
-  /** Returns the access token, or sends the user to login if there is none. */
-  const requireToken = useCallback(() => {
-    const token = getToken();
-
-    if (!token) {
-      router.replace(ROUTES.login);
-    }
-
-    return token;
-  }, [router]);
-
-  const logout = useCallback(() => {
-    clearToken();
+  const logout = useCallback(async () => {
+    // Even if the request fails, leave the app; the session cookies expire anyway.
+    await endSession().catch(() => null);
     router.push(ROUTES.login);
   }, [router]);
 
-  return { requireToken, logout };
+  return { logout };
 }

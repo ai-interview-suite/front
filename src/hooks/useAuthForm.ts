@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { completeLogin, login, register } from "@/api";
+import { login, register } from "@/api";
 import { ROUTES } from "@/constants/routes";
 import { getErrorMessage } from "@/utils/error";
 import type { AuthMode } from "@/types/auth";
@@ -35,8 +35,8 @@ export function useAuthForm(mode: AuthMode) {
         await register({ email, password });
         router.push(ROUTES.registered);
       } else {
-        const result = await login({ email, password });
-        await completeLogin(result.access_token);
+        // The API sets the session cookies on this response.
+        await login({ email, password });
         router.push(ROUTES.dashboard);
       }
     } catch (error) {
