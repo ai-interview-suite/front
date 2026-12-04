@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import AttemptListItem from "@/components/interview/attempt-list-item";
+import ConfirmDialog from "@/components/ui/confirm-dialog";
 import ErrorMessage from "@/components/ui/error-message";
 import PageContainer from "@/components/ui/page-container";
 import PageHeader from "@/components/ui/page-header";
@@ -11,7 +12,16 @@ import { useInterviewAttempts } from "@/hooks/useInterviewAttempts";
 
 export default function AttemptsPage() {
   const { interviewId } = useParams<{ interviewId: string }>();
-  const { attempts, loading, error } = useInterviewAttempts(interviewId);
+  const {
+    attempts,
+    loading,
+    error,
+    pendingDelete,
+    deleting,
+    requestDelete,
+    cancelDelete,
+    confirmDelete,
+  } = useInterviewAttempts(interviewId);
 
   function renderContent() {
     if (loading) {
@@ -30,6 +40,9 @@ export default function AttemptsPage() {
             interviewId={interviewId}
             attempt={attempt}
             latest={index === 0}
+            canDelete={attempts.length > 1}
+            deleting={deleting && pendingDelete === attempt.attempt_number}
+            onDelete={() => requestDelete(attempt.attempt_number)}
           />
         ))}
       </ul>
@@ -44,6 +57,17 @@ export default function AttemptsPage() {
       />
 
       {renderContent()}
+
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        title={`Delete attempt ${pendingDelete ?? ""}?`}
+        message="Its answers and results will be removed for good."
+        confirmLabel="Delete"
+        tone="danger"
+        loading={deleting}
+        onConfirm={confirmDelete}
+        onCancel={cancelDelete}
+      />
 
       <Link
         href={ROUTES.interviews}

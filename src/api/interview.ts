@@ -63,6 +63,10 @@ export function getAttemptResult(interviewId: string, attemptNumber: number) {
   );
 }
 
+export function deleteAttempt(interviewId: string, attemptNumber: number) {
+  return deleteRequest(`/interview/${interviewId}/attempt/${attemptNumber}`);
+}
+
 export function deleteInterview(interviewId: string) {
   return deleteRequest(`/interview/${interviewId}`);
 }

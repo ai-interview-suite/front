@@ -10,12 +10,19 @@ type AttemptListItemProps = {
   attempt: InterviewAttemptSummary;
   /** Only the latest attempt can still be continued. */
   latest: boolean;
+  /** False for an interview's only attempt, which can't be deleted. */
+  canDelete: boolean;
+  deleting: boolean;
+  onDelete: () => void;
 };
 
 export default function AttemptListItem({
   interviewId,
   attempt,
   latest,
+  canDelete,
+  deleting,
+  onDelete,
 }: AttemptListItemProps) {
   const completed = attempt.status === "completed";
 
@@ -61,24 +68,37 @@ export default function AttemptListItem({
           </span>
         )}
 
-        {completed ? (
-          <Link
-            href={ROUTES.results(interviewId, attempt.attempt_number)}
-            className="ml-auto font-medium text-blue-600"
-          >
-            View results
-          </Link>
-        ) : latest ? (
-          <Link
-            href={ROUTES.interview(interviewId)}
-            className="ml-auto font-medium text-blue-600"
-          >
-            Continue
-          </Link>
-        ) : (
-          // A newer attempt was started before this one was finished.
-          <span className="ml-auto text-slate-400">Not finished</span>
-        )}
+        <span className="ml-auto flex gap-x-6">
+          {canDelete && (
+            <button
+              type="button"
+              onClick={onDelete}
+              disabled={deleting}
+              className="font-medium text-red-600 hover:text-red-700 disabled:opacity-50"
+            >
+              {deleting ? "Deleting..." : "Delete"}
+            </button>
+          )}
+
+          {completed ? (
+            <Link
+              href={ROUTES.results(interviewId, attempt.attempt_number)}
+              className="font-medium text-blue-600"
+            >
+              View results
+            </Link>
+          ) : latest ? (
+            <Link
+              href={ROUTES.interview(interviewId)}
+              className="font-medium text-blue-600"
+            >
+              Continue
+            </Link>
+          ) : (
+            // A newer attempt was started before this one was finished.
+            <span className="text-slate-400">Not finished</span>
+          )}
+        </span>
       </div>
     </li>
   );

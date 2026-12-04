@@ -106,7 +106,7 @@ request after it has been idle can take up to a minute while it wakes up.
 | `/interviews` | List of your interviews with the latest attempt's status, score and recommendation; once retaken, also the attempt number and best score; delete an interview after confirming |
 | `/interview/[interviewId]` | Answer the five questions of the latest attempt and submit |
 | `/interview/[interviewId]/results` | Overall score, recommendation and per-question feedback of the latest attempt, or of attempt `n` with `?attempt=n`; buttons to retake with the same or new questions |
-| `/interview/[interviewId]/attempts` | Every attempt of an interview, newest first, with status, score and a link to its results |
+| `/interview/[interviewId]/attempts` | Every attempt of an interview, newest first, with status, score and a link to its results; delete an attempt after confirming (not offered for the only attempt) |
 
 ## Screenshots
 
@@ -135,7 +135,7 @@ src/
     client.ts          fetch wrapper: /api prefix, refresh-and-retry on 401, errors
     auth.ts            login, register, getMe, logout, Google exchange
     interview.ts       start, list, get, delete, save answer, submit, get result,
-                       retake, list attempts, get an attempt's result
+                       retake, list and delete attempts, get an attempt's result
     index.ts           re-exports, so code imports from "@/api"
   hooks/               Custom hooks holding page state and side effects
                        (useAuth, useAuthForm, useInterviewForm,
