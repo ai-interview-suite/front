@@ -1,61 +1,70 @@
 "use client";
 
-import {
-  useMemo,
-  useState,
-  useSyncExternalStore,
-  type FormEvent,
-} from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { saveAnswer, submitInterview } from "@/api";
+import { getInterview, saveAnswer, submitInterview } from "@/api";
 import { ROUTES } from "@/constants/routes";
 import { getErrorMessage } from "@/utils/error";
-import {
-  parseInterviewQuestions,
-  readStoredInterviewQuestions,
-} from "@/utils/storage";
 import type { InterviewQuestion } from "@/types/interview";
-
-// The questions only change when a new interview starts on another page,
-// so there is nothing to listen for while this page is open.
-function subscribeToNothing() {
-  return () => {};
-}
 
 export function useInterviewSession(interviewId: string) {
   const router = useRouter();
 
-  // Questions are saved to sessionStorage by the dashboard when the interview
-  // starts. On the server there is no storage, so the snapshot is `undefined`
-  // ("not ready yet") until the page hydrates in the browser.
-  const storedQuestions = useSyncExternalStore(
-    subscribeToNothing,
-    () => readStoredInterviewQuestions(interviewId),
-    () => undefined
-  );
-  const ready = storedQuestions !== undefined;
-  const questions = useMemo<InterviewQuestion[]>(
-    () => (ready ? parseInterviewQuestions(storedQuestions) ?? [] : []),
-    [ready, storedQuestions]
-  );
-
+  const [questions, setQuestions] = useState<InterviewQuestion[] | null>(null);
   const [answers, setAnswers] = useState<Record<number, string>>({});
-  const [savedIds, setSavedIds] = useState<number[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState("");
   const [submitError, setSubmitError] = useState("");
 
-  const error =
-    ready && questions.length === 0
-      ? "Interview questions are unavailable. Please start a new interview."
-      : submitError;
+  // Load the questions and any saved answers, so an interview can be
+  // continued from any browser.
+  useEffect(() => {
+    let cancelled = false;
 
-  const currentQuestion = questions[currentIndex];
+    getInterview(interviewId)
+      .then((interview) => {
+        if (cancelled) return;
+
+        if (interview.completed) {
+          router.replace(ROUTES.results(interviewId));
+          return;
+        }
+
+        const saved: Record<number, string> = {};
+
+        for (const item of interview.questions) {
+          if (item.answer !== null) saved[item.id] = item.answer;
+        }
+
+        const firstUnanswered = interview.questions.findIndex(
+          (item) => item.answer === null
+        );
+
+        setQuestions(interview.questions);
+        setAnswers(saved);
+        setCurrentIndex(Math.max(firstUnanswered, 0));
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setLoadError(getErrorMessage(err, "Unable to load the interview."));
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [interviewId, router]);
+
+  const ready = questions !== null || loadError !== "";
+  const questionList = questions ?? [];
+  const error = loadError || submitError;
+
+  const currentQuestion = questionList[currentIndex];
   const currentAnswer = currentQuestion ? answers[currentQuestion.id] ?? "" : "";
   const isFirst = currentIndex === 0;
-  const isLast = currentIndex === questions.length - 1;
-  const hasSavedAnswers = savedIds.length > 0;
-  const answeredCount = questions.filter(
+  const isLast = currentIndex === questionList.length - 1;
+  const answeredCount = questionList.filter(
     (item) => (answers[item.id] ?? "").trim().length > 0
   ).length;
 
@@ -73,14 +82,14 @@ export function useInterviewSession(interviewId: string) {
 
   function goToNext() {
     setSubmitError("");
-    setCurrentIndex((index) => Math.min(index + 1, questions.length - 1));
+    setCurrentIndex((index) => Math.min(index + 1, questionList.length - 1));
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSubmitError("");
 
-    const hasUnanswered = questions.some(
+    const hasUnanswered = questionList.some(
       (item) => !(answers[item.id] ?? "").trim()
     );
 
@@ -92,20 +101,12 @@ export function useInterviewSession(interviewId: string) {
     setLoading(true);
 
     try {
-      // Save each answer only once during this page session.
-      for (const item of questions) {
-        if (savedIds.includes(item.id)) {
-          continue;
-        }
-
+      // Saving replaces an earlier answer, so a retry can simply save all.
+      for (const item of questionList) {
         await saveAnswer(interviewId, {
           question_id: item.id,
           answer: answers[item.id].trim(),
         });
-
-        setSavedIds((previous) =>
-          previous.includes(item.id) ? previous : [...previous, item.id]
-        );
       }
 
       // The backend evaluates and saves the final report.
@@ -122,14 +123,13 @@ export function useInterviewSession(interviewId: string) {
 
   return {
     ready,
-    questions,
+    questions: questionList,
     currentIndex,
     currentQuestion,
     currentAnswer,
     answeredCount,
     isFirst,
     isLast,
-    hasSavedAnswers,
     loading,
     error,
     setCurrentAnswer,

@@ -29,7 +29,12 @@ function InterviewContent() {
   }
 
   if (!session.currentQuestion) {
-    return <ErrorState title="Interview unavailable" message={session.error} />;
+    return (
+      <ErrorState
+        title="Interview unavailable"
+        message={session.error || "This interview has no questions."}
+      />
+    );
   }
 
   return (
@@ -45,16 +50,9 @@ function InterviewContent() {
           <QuestionCard
             question={session.currentQuestion}
             answer={session.currentAnswer}
-            disabled={session.loading || session.hasSavedAnswers}
+            disabled={session.loading}
             onAnswerChange={session.setCurrentAnswer}
           />
-
-          {session.hasSavedAnswers && !session.loading && (
-            <p className="mt-3 text-sm text-amber-700">
-              Some answers have already been saved. Retry submission without
-              editing answers.
-            </p>
-          )}
 
           <ErrorMessage message={session.error} className="mt-4" />
 
