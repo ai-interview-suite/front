@@ -14,6 +14,10 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   experimental: {
     agentUpgrade: "security",
+    // The /api rewrite gives up after 30 s by default and returns a 500.
+    // Starting an interview (question generation) and submitting it (AI
+    // evaluation) can take longer, so allow up to 2 minutes.
+    proxyTimeout: 120_000,
   },
   turbopack: {
     rules: {
