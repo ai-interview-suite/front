@@ -5,11 +5,6 @@ export type User = {
   email: string;
 };
 
-export type TokenResponse = {
-  access_token: string;
-  token_type: string;
-};
-
 export type AuthNotice = {
   tone: "success" | "error";
   message: string;
