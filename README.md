@@ -101,7 +101,7 @@ request after it has been idle can take up to a minute while it wakes up.
 | `/register`, `/login` | Create an account and sign in (the login page also has "Continue with Google") |
 | `/auth/google/callback` | Finishes Google sign-in: exchanges the API's one-time code for session cookies, then opens the dashboard |
 | `/dashboard` | Upload a resume PDF and job description to start an interview |
-| `/interviews` | List of your interviews with status, score and recommendation |
+| `/interviews` | List of your interviews with status, score and recommendation; delete an interview after confirming |
 | `/interview/[interviewId]` | Answer the five questions and submit |
 | `/interview/[interviewId]/results` | Overall score, recommendation and per-question feedback |
 
@@ -131,14 +131,15 @@ src/
   api/                 All API calls, one file per entity
     client.ts          fetch wrapper: /api prefix, refresh-and-retry on 401, errors
     auth.ts            login, register, getMe, logout, Google exchange
-    interview.ts       start, list, save answer, submit, get result
+    interview.ts       start, list, get, delete, save answer, submit, get result
     index.ts           re-exports, so code imports from "@/api"
   hooks/               Custom hooks holding page state and side effects
                        (useAuth, useAuthForm, useInterviewForm,
                        useInterviewSession, useInterviewList, useInterviewResult)
   components/
     ui/                Reusable building blocks (Button, Card, FormField,
-                       PasswordInput, ErrorMessage, ErrorState, Badge, ...)
+                       PasswordInput, ErrorMessage, ErrorState, Badge,
+                       ConfirmDialog, ...)
     interview/         Interview flow and list pieces
     results/           Results page pieces (StatCard, ScoreBar, QuestionResultCard)
     marketing/         Landing page pieces (SectionHeader, FeatureCard)
@@ -161,7 +162,12 @@ public/
   come from `GET /interview/{id}`; tokens live in httpOnly cookies.
 - **New pages are public.** To require sign-in, add the path to `config.matcher`
   in `src/proxy.ts`.
-- No extra libraries: class names are joined with the small `cn` helper in `utils/cn.ts`.
+- **Feedback:** confirm destructive actions with `<ConfirmDialog>` (never
+  `window.confirm`), and report the outcome with a toast from `sonner`
+  (`toast.success`, `toast.error`, `toast.warning`); `<Toaster>` is in the
+  root layout.
+- Keep dependencies few: the only UI library is `sonner` (toasts). Class names
+  are joined with the small `cn` helper in `utils/cn.ts`.
 
 ## Notes and limitations
 

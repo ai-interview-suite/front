@@ -2,13 +2,23 @@
 
 import EmptyInterviews from "@/components/interview/empty-interviews";
 import InterviewListItem from "@/components/interview/interview-list-item";
+import ConfirmDialog from "@/components/ui/confirm-dialog";
 import ErrorMessage from "@/components/ui/error-message";
 import PageContainer from "@/components/ui/page-container";
 import PageHeader from "@/components/ui/page-header";
 import { useInterviewList } from "@/hooks/useInterviewList";
 
 export default function InterviewsPage() {
-  const { interviews, loading, error } = useInterviewList();
+  const {
+    interviews,
+    loading,
+    error,
+    pendingDeleteId,
+    deleting,
+    requestDelete,
+    cancelDelete,
+    confirmDelete,
+  } = useInterviewList();
 
   function renderContent() {
     if (loading) {
@@ -29,6 +39,8 @@ export default function InterviewsPage() {
           <InterviewListItem
             key={interview.interview_id}
             interview={interview}
+            deleting={deleting && pendingDeleteId === interview.interview_id}
+            onDelete={() => requestDelete(interview.interview_id)}
           />
         ))}
       </ul>
@@ -43,6 +55,17 @@ export default function InterviewsPage() {
       />
 
       {renderContent()}
+
+      <ConfirmDialog
+        open={pendingDeleteId !== null}
+        title="Delete this interview?"
+        message="Its answers and results will be removed for good."
+        confirmLabel="Delete"
+        tone="danger"
+        loading={deleting}
+        onConfirm={confirmDelete}
+        onCancel={cancelDelete}
+      />
     </PageContainer>
   );
 }

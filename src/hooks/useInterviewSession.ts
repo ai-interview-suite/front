@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { getInterview, saveAnswer, submitInterview } from "@/api";
 import { ROUTES } from "@/constants/routes";
 import { getErrorMessage } from "@/utils/error";
@@ -94,7 +95,7 @@ export function useInterviewSession(interviewId: string) {
     );
 
     if (hasUnanswered) {
-      setSubmitError("Please answer all five questions before submitting.");
+      toast.warning("Please answer all five questions before submitting.");
       return;
     }
 
