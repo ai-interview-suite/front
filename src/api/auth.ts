@@ -1,5 +1,5 @@
 import { getJson, postJson } from "@/api/client";
-import type { Credentials, TokenResponse, User } from "@/types/auth";
+import type { Credentials, User } from "@/types/auth";
 
 const authRequest = { isAuthRequest: true };
 
@@ -9,7 +9,7 @@ export function register(credentials: Credentials) {
 
 /** Starts a session: the API sets the httpOnly session cookies. */
 export function login(credentials: Credentials) {
-  return postJson<TokenResponse>("/auth/login", credentials, authRequest);
+  return postJson<User>("/auth/login", credentials, authRequest);
 }
 
 export function getMe() {
@@ -18,7 +18,7 @@ export function getMe() {
 
 /** Starts a session from Google's one-time code, like login. */
 export function exchangeGoogleCode(code: string) {
-  return postJson<TokenResponse>(
+  return postJson<User>(
     "/auth/google/exchange",
     { code },
     authRequest
