@@ -8,5 +8,10 @@ export const ROUTES = {
   interviews: "/interviews",
   googleCallback: "/auth/google/callback",
   interview: (interviewId: string) => `/interview/${interviewId}`,
-  results: (interviewId: string) => `/interview/${interviewId}/results`,
+  /** The latest attempt's report, or attemptNumber's when given. */
+  results: (interviewId: string, attemptNumber?: number) =>
+    attemptNumber === undefined
+      ? `/interview/${interviewId}/results`
+      : `/interview/${interviewId}/results?attempt=${attemptNumber}`,
+  attempts: (interviewId: string) => `/interview/${interviewId}/attempts`,
 };

@@ -17,6 +17,7 @@ export default function InterviewListItem({
   onDelete,
 }: InterviewListItemProps) {
   const completed = interview.status === "completed";
+  const retaken = interview.attempt_number > 1;
   const href = completed
     ? ROUTES.results(interview.interview_id)
     : ROUTES.interview(interview.interview_id);
@@ -29,6 +30,7 @@ export default function InterviewListItem({
         <div className="min-w-0">
           <p className="text-sm text-slate-500">
             {formatDateTime(interview.created_at)}
+            {retaken && ` · Attempt ${interview.attempt_number}`}
           </p>
           <p className="mt-2 line-clamp-2 leading-6 text-slate-700">
             {interview.job_description}
@@ -65,6 +67,15 @@ export default function InterviewListItem({
           </span>
         )}
 
+        {retaken && interview.best_score !== null && (
+          <span>
+            Best{" "}
+            <span className="font-semibold text-slate-900">
+              {interview.best_score}/100
+            </span>
+          </span>
+        )}
+
         <button
           type="button"
           onClick={onDelete}
@@ -73,6 +84,13 @@ export default function InterviewListItem({
         >
           {deleting ? "Deleting..." : "Delete"}
         </button>
+
+        <Link
+          href={ROUTES.attempts(interview.interview_id)}
+          className="font-medium text-blue-600"
+        >
+          Attempts
+        </Link>
 
         <Link href={href} className="font-medium text-blue-600">
           {completed ? "View results" : "Continue"}

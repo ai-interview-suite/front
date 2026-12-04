@@ -2,7 +2,9 @@
 
 The web front end for the [AI Interview Service](https://github.com/ai-interview-suite/api).
 Users sign up, upload a resume and a job description, answer five AI-generated
-interview questions, and get a scored report with per-question feedback.
+interview questions, and get a scored report with per-question feedback. An
+interview can be retaken with the same or new questions, and every attempt's
+report is kept.
 
 Built with Next.js 16, React 19 and Tailwind CSS 4.
 
@@ -101,9 +103,10 @@ request after it has been idle can take up to a minute while it wakes up.
 | `/register`, `/login` | Create an account and sign in (the login page also has "Continue with Google") |
 | `/auth/google/callback` | Finishes Google sign-in: exchanges the API's one-time code for session cookies, then opens the dashboard |
 | `/dashboard` | Upload a resume PDF and job description to start an interview |
-| `/interviews` | List of your interviews with status, score and recommendation; delete an interview after confirming |
-| `/interview/[interviewId]` | Answer the five questions and submit |
-| `/interview/[interviewId]/results` | Overall score, recommendation and per-question feedback |
+| `/interviews` | List of your interviews with the latest attempt's status, score and recommendation; once retaken, also the attempt number and best score; delete an interview after confirming |
+| `/interview/[interviewId]` | Answer the five questions of the latest attempt and submit |
+| `/interview/[interviewId]/results` | Overall score, recommendation and per-question feedback of the latest attempt, or of attempt `n` with `?attempt=n`; buttons to retake with the same or new questions |
+| `/interview/[interviewId]/attempts` | Every attempt of an interview, newest first, with status, score and a link to its results |
 
 ## Screenshots
 
@@ -131,16 +134,19 @@ src/
   api/                 All API calls, one file per entity
     client.ts          fetch wrapper: /api prefix, refresh-and-retry on 401, errors
     auth.ts            login, register, getMe, logout, Google exchange
-    interview.ts       start, list, get, delete, save answer, submit, get result
+    interview.ts       start, list, get, delete, save answer, submit, get result,
+                       retake, list attempts, get an attempt's result
     index.ts           re-exports, so code imports from "@/api"
   hooks/               Custom hooks holding page state and side effects
                        (useAuth, useAuthForm, useInterviewForm,
-                       useInterviewSession, useInterviewList, useInterviewResult)
+                       useInterviewSession, useInterviewList, useInterviewResult,
+                       useInterviewAttempts, useRetakeInterview)
   components/
     ui/                Reusable building blocks (Button, Card, FormField,
                        PasswordInput, ErrorMessage, ErrorState, Badge,
                        ConfirmDialog, ...)
-    interview/         Interview flow and list pieces
+    interview/         Interview flow, list and attempt pieces (RetakeActions,
+                       AttemptListItem, ...)
     results/           Results page pieces (StatCard, ScoreBar, QuestionResultCard)
     marketing/         Landing page pieces (SectionHeader, FeatureCard)
   constants/           Routes, interview limits and labels, auth messages, landing copy

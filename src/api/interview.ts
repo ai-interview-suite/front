@@ -1,5 +1,6 @@
 import { deleteRequest, getJson, postFormData, postJson } from "@/api/client";
 import type {
+  InterviewAttemptSummary,
   InterviewDetail,
   InterviewResult,
   InterviewStartResponse,
@@ -48,6 +49,18 @@ export function retakeInterview(
   return postJson<InterviewStartResponse>(`/interview/${interviewId}/attempt`, {
     question_source: questionSource,
   });
+}
+
+/** All attempts of the interview, newest first. */
+export function getInterviewAttempts(interviewId: string) {
+  return getJson<InterviewAttemptSummary[]>(`/interview/${interviewId}/attempt`);
+}
+
+/** The report of one completed attempt. */
+export function getAttemptResult(interviewId: string, attemptNumber: number) {
+  return getJson<InterviewResult>(
+    `/interview/${interviewId}/attempt/${attemptNumber}/result`
+  );
 }
 
 export function deleteInterview(interviewId: string) {

@@ -2,7 +2,7 @@
 
 import { Suspense } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import QuestionResultCard from "@/components/results/question-result-card";
 import StatCard from "@/components/results/stat-card";
 import RetakeActions from "@/components/interview/retake-actions";
@@ -26,7 +26,14 @@ export default function ResultsPage() {
 
 function ResultsContent() {
   const { interviewId } = useParams<{ interviewId: string }>();
-  const { result, loading, error } = useInterviewResult(interviewId);
+  // ?attempt=n shows an earlier attempt; without it, the latest.
+  const attemptParam = Number(useSearchParams().get("attempt"));
+  const attemptNumber =
+    Number.isInteger(attemptParam) && attemptParam > 0 ? attemptParam : null;
+  const { result, loading, error } = useInterviewResult(
+    interviewId,
+    attemptNumber
+  );
 
   if (loading) {
     return <LoadingState message="Loading your results..." />;
@@ -43,7 +50,10 @@ function ResultsContent() {
 
   return (
     <PageContainer size="4xl">
-      <PageHeader eyebrow="Interview report" title="Your interview results" />
+      <PageHeader
+        eyebrow={`Interview report · Attempt ${result.attempt_number}`}
+        title="Your interview results"
+      />
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         <StatCard label="Overall score">
@@ -84,6 +94,13 @@ function ResultsContent() {
 
       <div className="mt-8 flex flex-wrap gap-3">
         <RetakeActions interviewId={interviewId} />
+
+        <Link
+          href={ROUTES.attempts(interviewId)}
+          className={getButtonClassName({ variant: "outline" })}
+        >
+          All attempts
+        </Link>
 
         <Link
           href={ROUTES.dashboard}

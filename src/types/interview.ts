@@ -49,12 +49,27 @@ export type Recommendation =
 export type InterviewSummary = {
   interview_id: string;
   job_description: string;
+  /** The latest attempt, which status, counts and score describe. */
+  attempt_number: number;
+  status: InterviewStatus;
+  total_questions: number;
+  answered_questions: number;
+  overall_score: number | null;
+  recommendation: Recommendation | null;
+  /** Highest score of any completed attempt. */
+  best_score: number | null;
+  created_at: string;
+};
+
+export type InterviewAttemptSummary = {
+  attempt_number: number;
   status: InterviewStatus;
   total_questions: number;
   answered_questions: number;
   overall_score: number | null;
   recommendation: Recommendation | null;
   created_at: string;
+  completed_at: string | null;
 };
 
 export type ScoreDimension =
@@ -74,6 +89,7 @@ export type QuestionResult = Record<ScoreDimension, number> & {
 
 export type InterviewResult = {
   interview_id: string;
+  attempt_number: number;
   overall_score: number;
   recommendation: Recommendation;
   conclusion: string;
