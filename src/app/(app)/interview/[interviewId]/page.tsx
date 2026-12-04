@@ -2,6 +2,7 @@
 
 import { Suspense } from "react";
 import { useParams } from "next/navigation";
+import Loader from "@/components/loader";
 import InterviewNav from "@/components/interview/interview-nav";
 import InterviewProgress from "@/components/interview/interview-progress";
 import QuestionCard from "@/components/interview/question-card";
@@ -39,6 +40,8 @@ function InterviewContent() {
 
   return (
     <PageContainer>
+      {session.loading && <Loader />}
+
       <InterviewProgress
         currentIndex={session.currentIndex}
         total={session.questions.length}

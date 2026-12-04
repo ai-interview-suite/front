@@ -171,7 +171,9 @@ public/
 - **Feedback:** confirm destructive actions with `<ConfirmDialog>` (never
   `window.confirm`), and report the outcome with a toast from `sonner`
   (`toast.success`, `toast.error`, `toast.warning`); `<Toaster>` is in the
-  root layout.
+  root layout. While a slow action runs (starting, submitting or retaking an
+  interview, signing out), show the full-page `<Loader />` from
+  `components/loader.tsx` over the page.
 - Keep dependencies few: the only UI library is `sonner` (toasts). Class names
   are joined with the small `cn` helper in `utils/cn.ts`.
 
