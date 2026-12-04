@@ -1,16 +1,26 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import AttemptListItem from "@/components/interview/attempt-list-item";
 import ConfirmDialog from "@/components/ui/confirm-dialog";
 import ErrorMessage from "@/components/ui/error-message";
+import LoadingState from "@/components/ui/loading-state";
 import PageContainer from "@/components/ui/page-container";
 import PageHeader from "@/components/ui/page-header";
 import { ROUTES } from "@/constants/routes";
 import { useInterviewAttempts } from "@/hooks/useInterviewAttempts";
 
 export default function AttemptsPage() {
+  return (
+    <Suspense fallback={<LoadingState message="Loading attempts..." />}>
+      <AttemptsContent />
+    </Suspense>
+  );
+}
+
+function AttemptsContent() {
   const { interviewId } = useParams<{ interviewId: string }>();
   const {
     attempts,
