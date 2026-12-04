@@ -1,4 +1,4 @@
-import { getJson, postFormData, postJson } from "@/api/client";
+import { deleteRequest, getJson, postFormData, postJson } from "@/api/client";
 import type {
   InterviewDetail,
   InterviewResult,
@@ -37,4 +37,8 @@ export function submitInterview(interviewId: string) {
 
 export function getInterviewResult(interviewId: string) {
   return getJson<InterviewResult>(`/interview/${interviewId}/result`);
+}
+
+export function deleteInterview(interviewId: string) {
+  return deleteRequest(`/interview/${interviewId}`);
 }

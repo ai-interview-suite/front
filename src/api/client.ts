@@ -124,3 +124,7 @@ export function postJson<T>(
 export function postFormData<T>(path: string, formData: FormData): Promise<T> {
   return request<T>(path, { method: "POST", body: formData });
 }
+
+export function deleteRequest(path: string): Promise<void> {
+  return request<void>(path, { method: "DELETE" });
+}

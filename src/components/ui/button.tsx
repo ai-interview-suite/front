@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes } from "react";
 import { cn } from "@/utils/cn";
 
-type ButtonVariant = "primary" | "outline";
+type ButtonVariant = "primary" | "outline" | "danger";
 type ButtonSize = "md" | "lg";
 
 type ButtonStyleOptions = {
@@ -16,6 +16,8 @@ const variantClasses: Record<ButtonVariant, string> = {
     "bg-blue-600 font-semibold text-white hover:bg-blue-700 disabled:opacity-60",
   outline:
     "border border-slate-300 font-medium hover:bg-slate-50 disabled:opacity-40",
+  danger:
+    "bg-red-600 font-semibold text-white hover:bg-red-700 disabled:opacity-60",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
