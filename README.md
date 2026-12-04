@@ -140,9 +140,13 @@ public/
 
 ## Notes and limitations
 
-- The login page ignores the `?error=` reason the API adds when Google sign-in
-  fails, so the user sees the normal login form with no message.
 - The access token is kept in `sessionStorage`, so closing the tab signs you out.
+- The token expires after 30 minutes. When the API rejects it with `401`,
+  `src/api/client.ts` clears it and opens `/login?expired=true`, which shows
+  "Your session has expired". There is no refresh token yet.
+- The login page shows a message for the `?error=` codes the API adds when
+  Google sign-in fails (`google_login_failed`, `google_email_unverified`,
+  `account_exists`, `account_disabled`); see `src/constants/auth.ts`.
 - Interview questions are also kept in `sessionStorage` when an interview starts.
   "Continue" on an in-progress interview therefore only works in the same browser
   session; elsewhere the interview page reports that the questions are unavailable.

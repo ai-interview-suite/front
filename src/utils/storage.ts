@@ -30,12 +30,15 @@ export function isValidQuestionList(
   return Array.isArray(value) && value.length === QUESTION_COUNT;
 }
 
-/** Returns the stored questions, or null if they are missing or invalid. */
-export function loadInterviewQuestions(
-  interviewId: string
-): InterviewQuestion[] | null {
-  const stored = sessionStorage.getItem(getInterviewStorageKey(interviewId));
+/** The raw stored JSON string, or null if nothing is stored. */
+export function readStoredInterviewQuestions(interviewId: string) {
+  return sessionStorage.getItem(getInterviewStorageKey(interviewId));
+}
 
+/** Parses stored questions JSON, returning null if it is missing or invalid. */
+export function parseInterviewQuestions(
+  stored: string | null
+): InterviewQuestion[] | null {
   if (!stored) {
     return null;
   }
