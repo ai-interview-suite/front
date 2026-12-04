@@ -1,68 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-
-const features = [
-  {
-    title: "Tailored to the role",
-    description:
-      "Questions are generated from your resume and the job description, so you practice for the interview you will actually get.",
-  },
-  {
-    title: "Detailed scoring",
-    description:
-      "Every answer is scored for technical accuracy, relevance, completeness and communication, with an overall score out of 100.",
-  },
-  {
-    title: "Actionable feedback",
-    description:
-      "See the strengths and weaknesses in each answer, plus a summary of what to work on before the real interview.",
-  },
-  {
-    title: "Track your progress",
-    description:
-      "Every interview is saved, so you can review past reports, compare scores and finish ones you started.",
-  },
-];
-
-const steps = [
-  {
-    title: "Upload your resume",
-    description: "Add your resume as a PDF and paste the job description.",
-  },
-  {
-    title: "Answer five questions",
-    description:
-      "Work through technical, design and behavioral questions at your own pace.",
-  },
-  {
-    title: "Get your report",
-    description:
-      "Receive a score, a recommendation and feedback on every answer.",
-  },
-];
-
-const screenshots = [
-  {
-    src: "/screenshots/dashboard.png",
-    title: "Start an interview",
-    caption: "Upload a resume and paste the job description.",
-  },
-  {
-    src: "/screenshots/interview.png",
-    title: "Answer questions",
-    caption: "Five questions, one at a time, with progress tracking.",
-  },
-  {
-    src: "/screenshots/results.png",
-    title: "Review your results",
-    caption: "Overall score, recommendation and per-question breakdown.",
-  },
-  {
-    src: "/screenshots/interviews.png",
-    title: "See your history",
-    caption: "All your interviews with status, score and recommendation.",
-  },
-];
+import FeatureCard from "@/components/marketing/feature-card";
+import SectionHeader from "@/components/marketing/section-header";
+import { features, screenshots, steps } from "@/constants/marketing";
+import { ROUTES } from "@/constants/routes";
 
 export default function Home() {
   return (
@@ -84,14 +25,14 @@ export default function Home() {
 
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Link
-              href="/register"
+              href={ROUTES.register}
               className="rounded-lg bg-blue-600 px-6 py-3 font-medium text-white transition hover:bg-blue-700"
             >
               Get started free
             </Link>
 
             <Link
-              href="/login"
+              href={ROUTES.login}
               className="rounded-lg border border-slate-300 bg-white px-6 py-3 font-medium text-slate-700 transition hover:bg-slate-50"
             >
               I already have an account
@@ -110,63 +51,43 @@ export default function Home() {
         </section>
 
         <section className="py-16">
-          <div className="text-center">
-            <h2 className="text-3xl font-bold tracking-tight">
-              Why InterviewPrep
-            </h2>
-            <p className="mx-auto mt-3 max-w-xl text-slate-600">
-              Practice that feels like the real thing, with feedback you can
-              act on.
-            </p>
-          </div>
+          <SectionHeader
+            title="Why InterviewPrep"
+            description="Practice that feels like the real thing, with feedback you can act on."
+          />
 
           <div className="mt-10 grid gap-5 sm:grid-cols-2">
             {features.map((feature) => (
-              <div
+              <FeatureCard
                 key={feature.title}
-                className="rounded-2xl border border-slate-200 bg-white p-6"
-              >
-                <h3 className="text-lg font-semibold">{feature.title}</h3>
-                <p className="mt-2 leading-7 text-slate-600">
-                  {feature.description}
-                </p>
-              </div>
+                title={feature.title}
+                description={feature.description}
+              />
             ))}
           </div>
         </section>
 
         <section className="py-16">
-          <h2 className="text-center text-3xl font-bold tracking-tight">
-            How it works
-          </h2>
+          <SectionHeader title="How it works" />
 
           <ol className="mt-10 grid gap-5 sm:grid-cols-3">
             {steps.map((step, index) => (
-              <li
-                key={step.title}
-                className="rounded-2xl border border-slate-200 bg-white p-6"
-              >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 font-semibold text-blue-700">
-                  {index + 1}
-                </span>
-                <h3 className="mt-4 text-lg font-semibold">{step.title}</h3>
-                <p className="mt-2 leading-7 text-slate-600">
-                  {step.description}
-                </p>
+              <li key={step.title}>
+                <FeatureCard
+                  step={index + 1}
+                  title={step.title}
+                  description={step.description}
+                />
               </li>
             ))}
           </ol>
         </section>
 
         <section className="py-16">
-          <div className="text-center">
-            <h2 className="text-3xl font-bold tracking-tight">
-              See it in action
-            </h2>
-            <p className="mx-auto mt-3 max-w-xl text-slate-600">
-              Screenshots from a sample interview.
-            </p>
-          </div>
+          <SectionHeader
+            title="See it in action"
+            description="Screenshots from a sample interview."
+          />
 
           <div className="mt-10 grid gap-8 sm:grid-cols-2">
             {screenshots.map((shot) => (
@@ -197,13 +118,13 @@ export default function Home() {
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Link
-              href="/register"
+              href={ROUTES.register}
               className="rounded-lg bg-white px-6 py-3 font-medium text-blue-700 transition hover:bg-blue-50"
             >
               Sign up
             </Link>
             <Link
-              href="/login"
+              href={ROUTES.login}
               className="rounded-lg border border-blue-300 px-6 py-3 font-medium text-white transition hover:bg-blue-700"
             >
               Log in

@@ -2,54 +2,42 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { getJson, postJson } from "@/lib/api";
+import { completeLogin, exchangeGoogleCode } from "@/api";
+import { ROUTES } from "@/constants/routes";
 
-type TokenResponse = {
-    access_token: string;
-    token_type: string;
-};
+const FAILED_MESSAGE = "Google login failed. Please try again.";
 
 export default function GoogleCallbackPage() {
-    const router = useRouter();
-    const [message, setMessage] = useState("Signing you in...");
+  const router = useRouter();
+  const [message, setMessage] = useState("Signing you in...");
 
-    useEffect(() => {
-        async function finishLogin() {
-            const params = new URLSearchParams(window.location.search);
-            const code = params.get("code");
+  useEffect(() => {
+    async function finishLogin() {
+      const code = new URLSearchParams(window.location.search).get("code");
 
-            if (!code) {
-                setMessage("Google login failed. Please try again.");
-                return;
-            }
+      if (!code) {
+        setMessage(FAILED_MESSAGE);
+        return;
+      }
 
-            // Remove the one-time code from the visible URL.
-            window.history.replaceState({}, "", "/auth/google/callback");
+      // Remove the one-time code from the visible URL.
+      window.history.replaceState({}, "", ROUTES.googleCallback);
 
-            try {
-                const result = await postJson<TokenResponse>(
-                    "/auth/google/exchange",
-                    { code }
-                );
+      try {
+        const result = await exchangeGoogleCode(code);
+        await completeLogin(result.access_token);
+        router.replace(ROUTES.dashboard);
+      } catch {
+        setMessage(FAILED_MESSAGE);
+      }
+    }
 
-                await getJson<{ id: string; email: string }>(
-                    "/auth/me",
-                    result.access_token
-                );
+    void finishLogin();
+  }, [router]);
 
-                sessionStorage.setItem("access_token", result.access_token);
-                router.replace("/dashboard");
-            } catch {
-                setMessage("Google login failed. Please try again.");
-            }
-        }
-
-        void finishLogin();
-    }, [router]);
-
-    return (
-        <main className="flex min-h-screen items-center justify-center">
-            <p role="status">{message}</p>
-        </main>
-    );
+  return (
+    <main className="flex min-h-screen items-center justify-center">
+      <p role="status">{message}</p>
+    </main>
+  );
 }
