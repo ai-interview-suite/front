@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { startInterview } from "@/api";
 import { ROUTES } from "@/constants/routes";
 import { getErrorMessage } from "@/utils/error";
-import { isValidQuestionList, saveInterviewQuestions } from "@/utils/storage";
 
 export function useInterviewForm() {
   const router = useRouter();
@@ -42,11 +41,7 @@ export function useInterviewForm() {
     try {
       const result = await startInterview(resume, jobDescription.trim());
 
-      if (!result.interview_id || !isValidQuestionList(result.questions)) {
-        throw new Error("The server returned an invalid interview response.");
-      }
-
-      saveInterviewQuestions(result.interview_id, result.questions);
+      // The interview page loads the questions from the API.
       router.push(ROUTES.interview(result.interview_id));
     } catch (err) {
       setError(

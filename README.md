@@ -142,9 +142,9 @@ src/
     interview/         Interview flow and list pieces
     results/           Results page pieces (StatCard, ScoreBar, QuestionResultCard)
     marketing/         Landing page pieces (SectionHeader, FeatureCard)
-  constants/           Routes, storage keys, interview limits and labels, landing copy
+  constants/           Routes, interview limits and labels, auth messages, landing copy
   types/               Shared TypeScript types (auth, interview)
-  utils/               Pure helpers: storage, error messages, formatting, cn
+  utils/               Pure helpers: error messages, formatting, cn
   proxy.ts             Redirects signed-out users away from protected pages
 public/
   screenshots/         App screenshots used on the landing page and in this README
@@ -153,13 +153,12 @@ public/
 ### Conventions
 
 - **Pages only compose.** A page calls one hook and renders components; it does
-  not call `fetch`, read `sessionStorage` or hold form logic.
+  not call `fetch` or hold form logic.
 - **API calls live in `src/api/<entity>.ts`.** Endpoint paths are written only there.
 - **Hooks are named `useXxx`** and the file has the same name (`hooks/useInterviewList.ts`).
 - **Shared types live in `src/types`.** Component prop types stay in the component file.
-- **Storage goes through `utils/storage.ts`** (`saveInterviewQuestions`,
-  `readStoredInterviewQuestions`, `parseInterviewQuestions`). Tokens are never
-  stored by the app; they live in httpOnly cookies.
+- **Nothing is kept in browser storage.** Interview questions and saved answers
+  come from `GET /interview/{id}`; tokens live in httpOnly cookies.
 - **New pages are public.** To require sign-in, add the path to `config.matcher`
   in `src/proxy.ts`.
 - No extra libraries: class names are joined with the small `cn` helper in `utils/cn.ts`.
@@ -172,9 +171,9 @@ public/
 - The login page shows a message for the `?error=` codes the API adds when
   Google sign-in fails (`google_login_failed`, `google_email_unverified`,
   `account_exists`, `account_disabled`); see `src/constants/auth.ts`.
-- Interview questions are also kept in `sessionStorage` when an interview starts.
-  "Continue" on an in-progress interview therefore only works in the same browser
-  session; elsewhere the interview page reports that the questions are unavailable.
+- The interview page loads its questions and any saved answers from the API, so
+  "Continue" works in any browser and opens the first unanswered question. A
+  completed interview redirects to its results.
 - If the API returns an unhandled `500`, the page shows "Request failed (500)."
   Check the API's terminal for the real error — a wrong `DATABASE_URL` or a
   missing migration is the usual cause.

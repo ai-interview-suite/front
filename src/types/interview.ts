@@ -11,6 +11,19 @@ export type InterviewStartResponse = {
   questions: InterviewQuestion[];
 };
 
+/** A question with the answer already saved for it, if any. */
+export type InterviewSessionQuestion = InterviewQuestion & {
+  answer: string | null;
+};
+
+export type InterviewDetail = {
+  interview_id: string;
+  total_questions: number;
+  answered_questions: number;
+  completed: boolean;
+  questions: InterviewSessionQuestion[];
+};
+
 export type SaveAnswerPayload = {
   question_id: number;
   answer: string;

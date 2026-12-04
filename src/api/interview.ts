@@ -1,5 +1,6 @@
 import { getJson, postFormData, postJson } from "@/api/client";
 import type {
+  InterviewDetail,
   InterviewResult,
   InterviewStartResponse,
   InterviewSummary,
@@ -17,6 +18,10 @@ export function startInterview(resume: File, jobDescription: string) {
 
 export function getInterviews() {
   return getJson<InterviewSummary[]>("/interview");
+}
+
+export function getInterview(interviewId: string) {
+  return getJson<InterviewDetail>(`/interview/${interviewId}`);
 }
 
 export function saveAnswer(interviewId: string, payload: SaveAnswerPayload) {
