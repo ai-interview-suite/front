@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import QuestionResultCard from "@/components/results/question-result-card";
 import StatCard from "@/components/results/stat-card";
+import RetakeActions from "@/components/interview/retake-actions";
 import { getButtonClassName } from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import ErrorState from "@/components/ui/error-state";
@@ -81,12 +82,16 @@ function ResultsContent() {
         </div>
       </section>
 
-      <Link
-        href={ROUTES.dashboard}
-        className={getButtonClassName({ className: "mt-8" })}
-      >
-        Start another interview
-      </Link>
+      <div className="mt-8 flex flex-wrap gap-3">
+        <RetakeActions interviewId={interviewId} />
+
+        <Link
+          href={ROUTES.dashboard}
+          className={getButtonClassName({ variant: "outline" })}
+        >
+          Start another interview
+        </Link>
+      </div>
     </PageContainer>
   );
 }

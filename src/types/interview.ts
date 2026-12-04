@@ -37,6 +37,9 @@ export type SaveAnswerResponse = {
 
 export type InterviewStatus = "in_progress" | "completed";
 
+/** Where a new attempt's questions come from: the last attempt or the AI. */
+export type QuestionSource = "same" | "new";
+
 export type Recommendation =
   | "excellent"
   | "good"
