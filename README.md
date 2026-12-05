@@ -4,7 +4,8 @@ The web front end for the [AI Interview Service](https://github.com/ai-interview
 Users sign up, upload a resume and a job description, answer five AI-generated
 interview questions, and get a scored report with per-question feedback. An
 interview can be retaken with the same or new questions, and every attempt's
-report is kept.
+report is kept. An AI coach chat explains results, improves weak answers,
+tracks progress across attempts and runs practice drills.
 
 Built with Next.js 16, React 19 and Tailwind CSS 4.
 
@@ -107,6 +108,7 @@ request after it has been idle can take up to a minute while it wakes up.
 | `/interview/[interviewId]` | Answer the five questions of the latest attempt and submit, or of attempt `n` with `?attempt=n` |
 | `/interview/[interviewId]/results` | Overall score, recommendation, and each question with your answer and its feedback of the latest attempt, or of attempt `n` with `?attempt=n`; buttons to retake with the same or new questions |
 | `/interview/[interviewId]/attempts` | Every attempt of an interview, newest first, with status, score and a link to its results, or "Continue" for any unfinished attempt (including one left behind by a retake); delete an attempt after confirming (not offered for the only attempt) |
+| `/coach` | Chat with the AI coach about your own interviews: explain a score, rewrite a weak answer, compare attempts, quiz you on missed topics. Starter prompts on an empty chat; "New chat" starts over |
 
 ## Screenshots
 
@@ -138,11 +140,12 @@ src/
                        result of the latest attempt
     attempt.ts         retake, list and delete attempts; get, answer, submit
                        and get the result of a specific attempt
+    coach.ts           send a coach message, load a conversation
     index.ts           re-exports, so code imports from "@/api"
   hooks/               Custom hooks holding page state and side effects
                        (useAuth, useAuthForm, useInterviewForm,
                        useInterviewSession, useInterviewList, useInterviewResult,
-                       useInterviewAttempts, useRetakeInterview)
+                       useInterviewAttempts, useRetakeInterview, useCoachChat)
   components/
     ui/                Reusable building blocks (Button, Card, FormField,
                        PasswordInput, ErrorMessage, ErrorState, Badge,
@@ -150,9 +153,10 @@ src/
     interview/         Interview flow, list and attempt pieces (RetakeActions,
                        AttemptListItem, ...)
     results/           Results page pieces (StatCard, ScoreBar, QuestionResultCard)
+    coach/             Coach chat (messages, starter prompts, message box)
     marketing/         Landing page pieces (SectionHeader, FeatureCard)
   constants/           Routes, interview limits and labels, auth messages, landing copy
-  types/               Shared TypeScript types (auth, interview)
+  types/               Shared TypeScript types (auth, interview, coach)
   utils/               Pure helpers: error messages, formatting, cn
   proxy.ts             Redirects signed-out users away from protected pages
 public/
@@ -166,8 +170,11 @@ public/
 - **API calls live in `src/api/<entity>.ts`.** Endpoint paths are written only there.
 - **Hooks are named `useXxx`** and the file has the same name (`hooks/useInterviewList.ts`).
 - **Shared types live in `src/types`.** Component prop types stay in the component file.
-- **Nothing is kept in browser storage.** Interview questions and saved answers
-  come from `GET /interview/{id}`; tokens live in httpOnly cookies.
+- **Nothing is kept in browser storage**, except the coach's current
+  conversation id (`sessionStorage`, per tab), so a reload reopens the chat.
+  The messages themselves come from `GET /coach/chat/{id}`. Interview questions
+  and saved answers come from `GET /interview/{id}`; tokens live in httpOnly
+  cookies.
 - **New pages are public.** To require sign-in, add the path to `config.matcher`
   in `src/proxy.ts`.
 - **Feedback:** confirm destructive actions with `<ConfirmDialog>` (never
@@ -192,11 +199,15 @@ public/
   completed interview redirects to its results.
 - The `/api` rewrite waits up to 2 minutes for the API (`experimental.proxyTimeout`
   in `next.config.ts`; Next.js gives up after 30 s by default and returns a
-  `500`). Starting an interview and submitting it both wait on the AI. On Vercel,
+  `500`). Starting an interview, submitting it and coach replies all wait on
+  the AI; a coach reply makes several AI calls and can take up to a minute. On Vercel,
   rewrites go through Vercel's own proxy, which has its own time limit.
 - If the API returns an unhandled `500`, the page shows "Request failed (500)."
   Check the API's terminal for the real error — a wrong `DATABASE_URL` or a
   missing migration is the usual cause.
+- Coach replies are shown as plain text with line breaks kept; Markdown is not
+  rendered. The API keeps coach conversations in memory, so they disappear when
+  it restarts; the chat then starts empty.
 
 ## Scripts
 

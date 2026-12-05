@@ -6,6 +6,7 @@ export const ROUTES = {
   sessionExpired: "/login?expired=true",
   dashboard: "/dashboard",
   interviews: "/interviews",
+  coach: "/coach",
   googleCallback: "/auth/google/callback",
   /** Answer the latest attempt, or attemptNumber's when given. */
   interview: (interviewId: string, attemptNumber?: number) =>

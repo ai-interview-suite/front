@@ -28,6 +28,10 @@ export default function AppHeader() {
             My interviews
           </Link>
 
+          <Link href={ROUTES.coach} className={navLinkClassName}>
+            Coach
+          </Link>
+
           <button
             type="button"
             onClick={logout}
