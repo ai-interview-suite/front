@@ -19,6 +19,15 @@ export default function QuestionResultCard({ result }: QuestionResultCardProps) 
           </span>
         </div>
 
+        <p className="mt-4 font-semibold text-slate-900">{result.question}</p>
+
+        <div className="mt-4 rounded-lg border border-slate-200 p-4">
+          <h4 className="text-sm font-semibold text-slate-500">Your answer</h4>
+          <p className="mt-2 whitespace-pre-wrap leading-7 text-slate-700">
+            {result.answer}
+          </p>
+        </div>
+
         <div className="mt-5 space-y-4">
           {scoreDimensions.map((dimension) => (
             <ScoreBar

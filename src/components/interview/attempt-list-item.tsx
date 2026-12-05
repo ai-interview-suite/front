@@ -8,7 +8,7 @@ import type { InterviewAttemptSummary } from "@/types/interview";
 type AttemptListItemProps = {
   interviewId: string;
   attempt: InterviewAttemptSummary;
-  /** Only the latest attempt can still be continued. */
+  /** The latest attempt continues at the plain interview URL. */
   latest: boolean;
   /** False for an interview's only attempt, which can't be deleted. */
   canDelete: boolean;
@@ -87,16 +87,19 @@ export default function AttemptListItem({
             >
               View results
             </Link>
-          ) : latest ? (
+          ) : (
+            // Any unfinished attempt can be continued, even after a
+            // newer one was started.
             <Link
-              href={ROUTES.interview(interviewId)}
+              href={
+                latest
+                  ? ROUTES.interview(interviewId)
+                  : ROUTES.interview(interviewId, attempt.attempt_number)
+              }
               className="font-medium text-blue-600"
             >
               Continue
             </Link>
-          ) : (
-            // A newer attempt was started before this one was finished.
-            <span className="text-slate-400">Not finished</span>
           )}
         </span>
       </div>

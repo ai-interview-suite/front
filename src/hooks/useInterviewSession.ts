@@ -3,13 +3,26 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { getInterview, saveAnswer, submitInterview } from "@/api";
+import {
+  getAttempt,
+  getInterview,
+  saveAnswer,
+  saveAttemptAnswer,
+  submitAttempt,
+  submitInterview,
+} from "@/api";
 import { ROUTES } from "@/constants/routes";
 import { getErrorMessage } from "@/utils/error";
-import type { InterviewQuestion } from "@/types/interview";
+import type { InterviewQuestion, SaveAnswerPayload } from "@/types/interview";
 
-export function useInterviewSession(interviewId: string) {
+/** Answer attemptNumber, or the latest attempt when null. */
+export function useInterviewSession(
+  interviewId: string,
+  attemptNumber: number | null = null
+) {
   const router = useRouter();
+  // undefined makes the routes point at the latest attempt.
+  const attemptForRoute = attemptNumber ?? undefined;
 
   const [questions, setQuestions] = useState<InterviewQuestion[] | null>(null);
   const [answers, setAnswers] = useState<Record<number, string>>({});
@@ -23,12 +36,17 @@ export function useInterviewSession(interviewId: string) {
   useEffect(() => {
     let cancelled = false;
 
-    getInterview(interviewId)
+    const request =
+      attemptNumber === null
+        ? getInterview(interviewId)
+        : getAttempt(interviewId, attemptNumber);
+
+    request
       .then((interview) => {
         if (cancelled) return;
 
         if (interview.completed) {
-          router.replace(ROUTES.results(interviewId));
+          router.replace(ROUTES.results(interviewId, attemptForRoute));
           return;
         }
 
@@ -55,7 +73,7 @@ export function useInterviewSession(interviewId: string) {
     return () => {
       cancelled = true;
     };
-  }, [interviewId, router]);
+  }, [interviewId, attemptNumber, attemptForRoute, router]);
 
   const ready = questions !== null || loadError !== "";
   const questionList = questions ?? [];
@@ -104,15 +122,26 @@ export function useInterviewSession(interviewId: string) {
     try {
       // Saving replaces an earlier answer, so a retry can simply save all.
       for (const item of questionList) {
-        await saveAnswer(interviewId, {
+        const payload: SaveAnswerPayload = {
           question_id: item.id,
           answer: answers[item.id].trim(),
-        });
+        };
+
+        if (attemptNumber === null) {
+          await saveAnswer(interviewId, payload);
+        } else {
+          await saveAttemptAnswer(interviewId, attemptNumber, payload);
+        }
       }
 
       // The backend evaluates and saves the final report.
-      await submitInterview(interviewId);
-      router.push(ROUTES.results(interviewId));
+      if (attemptNumber === null) {
+        await submitInterview(interviewId);
+      } else {
+        await submitAttempt(interviewId, attemptNumber);
+      }
+
+      router.push(ROUTES.results(interviewId, attemptForRoute));
     } catch (err) {
       setSubmitError(
         getErrorMessage(err, "Unable to submit the interview. Please try again.")

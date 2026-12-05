@@ -7,11 +7,14 @@ export const ROUTES = {
   dashboard: "/dashboard",
   interviews: "/interviews",
   googleCallback: "/auth/google/callback",
-  interview: (interviewId: string) => `/interview/${interviewId}`,
+  /** Answer the latest attempt, or attemptNumber's when given. */
+  interview: (interviewId: string, attemptNumber?: number) =>
+    attemptNumber === undefined
+      ? `/interview/${interviewId}`
+      : `/interview/${interviewId}?attempt=${attemptNumber}`,
   /** The latest attempt's report, or attemptNumber's when given. */
   results: (interviewId: string, attemptNumber?: number) =>
     attemptNumber === undefined
       ? `/interview/${interviewId}/results`
       : `/interview/${interviewId}/results?attempt=${attemptNumber}`,
-  attempts: (interviewId: string) => `/interview/${interviewId}/attempts`,
-};
+  attempts: (interviewId: string) => `/interview/${interviewId}/attempts`,};

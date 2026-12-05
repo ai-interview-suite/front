@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import Loader from "@/components/loader";
 import InterviewNav from "@/components/interview/interview-nav";
 import InterviewProgress from "@/components/interview/interview-progress";
@@ -23,7 +23,11 @@ export default function InterviewPage() {
 
 function InterviewContent() {
   const { interviewId } = useParams<{ interviewId: string }>();
-  const session = useInterviewSession(interviewId);
+  // ?attempt=n continues an earlier unfinished attempt; without it, the latest.
+  const attemptParam = Number(useSearchParams().get("attempt"));
+  const attemptNumber =
+    Number.isInteger(attemptParam) && attemptParam > 0 ? attemptParam : null;
+  const session = useInterviewSession(interviewId, attemptNumber);
 
   if (!session.ready) {
     return <LoadingState message="Loading interview..." />;

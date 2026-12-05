@@ -80,6 +80,9 @@ export type ScoreDimension =
 
 export type QuestionResult = Record<ScoreDimension, number> & {
   question_id: number;
+  question: string;
+  /** The answer the user gave. */
+  answer: string;
   score: number;
   evidence: string[];
   strengths: string[];
