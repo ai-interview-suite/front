@@ -18,5 +18,5 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Must be written out here: Next.js reads this list at build time.
-  matcher: ["/dashboard", "/interviews", "/interview/:path*"],
+  matcher: ["/dashboard", "/interviews", "/interview/:path*", "/coach"],
 };
